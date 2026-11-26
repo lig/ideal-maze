@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ideal maze</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Ideal maze</h1>
+      <p class="lede">
+        A 45° ray leaves the bottom-left corner, reflects off the sides, and
+        stops at the next corner. Where it meets its earlier path, two walls
+        form an arrow around the cell it is leaving.
+      </p>
+
+      <form id="setup" class="controls">
+        <label class="field">
+          Width
+          <input id="width" name="width" type="number" inputmode="numeric" min="1" step="1" value="5" required />
+        </label>
+        <label class="field">
+          Height
+          <input id="height" name="height" type="number" inputmode="numeric" min="1" step="1" value="8" required />
+        </label>
+        <div class="switches">
+          <label class="switch">
+            <input id="show-grid" type="checkbox" role="switch" checked />
+            <span class="switch-ui" aria-hidden="true"></span>
+            Grid
+          </label>
+          <label class="switch">
+            <input id="show-ray" type="checkbox" role="switch" checked />
+            <span class="switch-ui" aria-hidden="true"></span>
+            Ray
+          </label>
+          <label class="switch">
+            <input id="show-walls" type="checkbox" role="switch" checked />
+            <span class="switch-ui" aria-hidden="true"></span>
+            Walls
+          </label>
+        </div>
+        <div class="actions">
+          <button type="button" id="play">Play</button>
+          <button type="button" id="pause">Pause</button>
+          <button type="button" id="step">Step</button>
+          <button type="button" id="reset">Reset</button>
+          <button type="button" id="make-coprime" hidden>Make coprime</button>
+        </div>
+      </form>
+
+      <p id="message" role="status"></p>
+
+      <div class="stage">
+        <canvas id="board" width="640" height="480" aria-label="Rectangle grid and billiard path"></canvas>
+      </div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
