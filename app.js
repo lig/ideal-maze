@@ -1,7 +1,8 @@
-const MAX_SIDE = 40;
 const PAD = 20;
 const MIN_CELL = 12;
 const MAX_CELL = 56;
+const FITTED_SIDE = 40;
+const FITTED_SPAN = 520;
 const BORDER_COLOR = "#1b2330";
 const BORDER_WIDTH = 2;
 
@@ -95,7 +96,9 @@ function wallsForSegment(segment) {
 }
 
 function cellSizeFor(width, height) {
-  const fitted = Math.floor(520 / Math.max(width, height));
+  const longest = Math.max(width, height);
+  if (longest > FITTED_SIDE) return MIN_CELL;
+  const fitted = Math.floor(FITTED_SPAN / longest);
   return Math.max(MIN_CELL, Math.min(MAX_CELL, fitted));
 }
 
@@ -258,16 +261,6 @@ function boot() {
       corner = null;
       shown = 0;
       setMessage("Enter two positive integers.", true);
-      draw();
-      return false;
-    }
-
-    if (width > MAX_SIDE || height > MAX_SIDE) {
-      layout = null;
-      cells = [];
-      corner = null;
-      shown = 0;
-      setMessage(`Use width and height up to ${MAX_SIDE} so the grid stays readable.`, true);
       draw();
       return false;
     }
