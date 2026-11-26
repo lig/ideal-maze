@@ -112,6 +112,7 @@ function boot() {
   const messageEl = document.querySelector("#message");
   const canvas = document.querySelector("#board");
   const ctx = canvas.getContext("2d");
+  const instantButton = document.querySelector("#instant");
   const playButton = document.querySelector("#play");
   const pauseButton = document.querySelector("#pause");
   const stepButton = document.querySelector("#step");
@@ -197,18 +198,18 @@ function boot() {
       ctx.strokeStyle = BORDER_COLOR;
       ctx.lineWidth = BORDER_WIDTH;
       ctx.lineJoin = "miter";
+      ctx.beginPath();
       for (let index = 0; index < shown; index += 1) {
         if (!cells[index].crosses) continue;
         const [left, cornerPoint, right] = wallsForSegment(cells[index]);
         const [x0, y0] = latticePoint(left, height, cell);
         const [x1, y1] = latticePoint(cornerPoint, height, cell);
         const [x2, y2] = latticePoint(right, height, cell);
-        ctx.beginPath();
         ctx.moveTo(x0, y0);
         ctx.lineTo(x1, y1);
         ctx.lineTo(x2, y2);
-        ctx.stroke();
       }
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -288,6 +289,17 @@ function boot() {
     return true;
   }
 
+  function instantMaze() {
+    stopPlayback();
+    if (!layout && !applyInputs()) return;
+    shown = cells.length;
+    setMessage(
+      `Done. The ray reached corner (${corner[0]}, ${corner[1]}) after ${cells.length} cells.`,
+      false,
+    );
+    draw();
+  }
+
   function step() {
     if (!layout && !applyInputs()) return;
     if (shown >= cells.length) {
@@ -338,6 +350,7 @@ function boot() {
   gridSwitch.addEventListener("change", draw);
   raySwitch.addEventListener("change", draw);
   wallSwitch.addEventListener("change", draw);
+  instantButton.addEventListener("click", instantMaze);
   playButton.addEventListener("click", play);
   pauseButton.addEventListener("click", stopPlayback);
   stepButton.addEventListener("click", step);
