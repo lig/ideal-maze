@@ -23,6 +23,16 @@ function nextCoprime(width, height) {
   return candidate;
 }
 
+function nextCoprimeToward(value, other, direction) {
+  const step = direction < 0 ? -1 : 1;
+  let candidate = value;
+  while (gcd(candidate, other) !== 1) {
+    candidate += step;
+    if (candidate < 1) return 1;
+  }
+  return candidate;
+}
+
 function parsePositiveInt(value) {
   const text = String(value).trim();
   if (!/^[1-9]\d*$/.test(text)) return null;
@@ -112,7 +122,7 @@ function boot() {
   const messageEl = document.querySelector("#message");
   const canvas = document.querySelector("#board");
   const ctx = canvas.getContext("2d");
-  const instantButton = document.querySelector("#instant");
+  const instantSwitch = document.querySelector("#instant");
   const playButton = document.querySelector("#play");
   const pauseButton = document.querySelector("#pause");
   const stepButton = document.querySelector("#step");
@@ -280,7 +290,7 @@ function boot() {
     layout = { width, height, cell: cellSizeFor(width, height) };
     cells = traced.cells;
     corner = traced.corner;
-    shown = 0;
+    shown = instantSwitch.checked ? cells.length : 0;
     setMessage(
       `${width} and ${height} are coprime. The path visits ${cells.length} cells and stops at (${corner[0]}, ${corner[1]}).`,
       false,
@@ -289,18 +299,17 @@ function boot() {
     return true;
   }
 
-  function instantMaze() {
-    stopPlayback();
-    if (!layout && !applyInputs()) return;
-    shown = cells.length;
-    setMessage(
-      `Done. The ray reached corner (${corner[0]}, ${corner[1]}) after ${cells.length} cells.`,
-      false,
-    );
-    draw();
+  function syncPlaybackControls() {
+    const locked = instantSwitch.checked;
+    playButton.disabled = locked;
+    pauseButton.disabled = locked;
+    stepButton.disabled = locked;
+    resetButton.disabled = locked;
+    if (locked) stopPlayback();
   }
 
   function step() {
+    if (instantSwitch.checked) return;
     if (!layout && !applyInputs()) return;
     if (shown >= cells.length) {
       stopPlayback();
@@ -318,6 +327,7 @@ function boot() {
   }
 
   function play() {
+    if (instantSwitch.checked) return;
     if (!layout && !applyInputs()) return;
     if (shown >= cells.length) {
       shown = 0;
@@ -332,6 +342,7 @@ function boot() {
   }
 
   function reset() {
+    if (instantSwitch.checked) return;
     stopPlayback();
     if (!layout) {
       applyInputs();
@@ -345,12 +356,53 @@ function boot() {
     draw();
   }
 
-  widthInput.addEventListener("input", applyInputs);
-  heightInput.addEventListener("input", applyInputs);
+  bindSideInput(widthInput, heightInput);
+  bindSideInput(heightInput, widthInput);
+
+  function bindSideInput(input, otherInput) {
+    let direction = 0;
+
+    function release() {
+      direction = 0;
+    }
+
+    input.addEventListener("pointerdown", (event) => {
+      const rect = input.getBoundingClientRect();
+      const onSpinner = event.clientX >= rect.right - 22;
+      direction = onSpinner ? (event.clientY < rect.top + rect.height / 2 ? 1 : -1) : 0;
+      if (!onSpinner) return;
+      window.addEventListener("pointerup", release, { once: true });
+      window.addEventListener("pointercancel", release, { once: true });
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowUp") direction = 1;
+      else if (event.key === "ArrowDown") direction = -1;
+      else direction = 0;
+    });
+    input.addEventListener("keyup", release);
+
+    input.addEventListener("input", () => {
+      if (instantSwitch.checked && direction !== 0) {
+        const value = parsePositiveInt(input.value);
+        const other = parsePositiveInt(otherInput.value);
+        if (value !== null && other !== null && gcd(value, other) !== 1) {
+          input.value = String(nextCoprimeToward(value, other, direction));
+        }
+      }
+      applyInputs();
+    });
+  }
   gridSwitch.addEventListener("change", draw);
   raySwitch.addEventListener("change", draw);
   wallSwitch.addEventListener("change", draw);
-  instantButton.addEventListener("click", instantMaze);
+  instantSwitch.addEventListener("change", () => {
+    syncPlaybackControls();
+    if (!instantSwitch.checked) return;
+    if (!layout && !applyInputs()) return;
+    shown = cells.length;
+    draw();
+  });
   playButton.addEventListener("click", play);
   pauseButton.addEventListener("click", stopPlayback);
   stepButton.addEventListener("click", step);
@@ -363,5 +415,6 @@ function boot() {
     applyInputs();
   });
 
+  syncPlaybackControls();
   applyInputs();
 }

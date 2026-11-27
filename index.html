@@ -9,6 +9,9 @@
   <body>
     <main>
       <h1>Ideal maze</h1>
+      <p class="repo">
+        Source: <a href="https://codeberg.org/lig/ideal-maze">codeberg.org/lig/ideal-maze</a>
+      </p>
       <p class="lede">
         A 45° ray leaves the bottom-left corner, reflects off the sides, and
         stops at the next corner. Where it meets its earlier path, two walls
@@ -26,6 +29,11 @@
         </label>
         <div class="switches">
           <label class="switch">
+            <input id="instant" type="checkbox" role="switch" />
+            <span class="switch-ui" aria-hidden="true"></span>
+            Instant maze
+          </label>
+          <label class="switch">
             <input id="show-grid" type="checkbox" role="switch" checked />
             <span class="switch-ui" aria-hidden="true"></span>
             Grid
@@ -42,7 +50,6 @@
           </label>
         </div>
         <div class="actions">
-          <button type="button" id="instant">Instant maze</button>
           <button type="button" id="play">Play</button>
           <button type="button" id="pause">Pause</button>
           <button type="button" id="step">Step</button>

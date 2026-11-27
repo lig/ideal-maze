@@ -27,7 +27,7 @@ main {
 }
 
 h1 {
-  margin: 0 0 8px;
+  margin: 0 0 2px;
   font-size: 1.6rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -37,6 +37,16 @@ h1 {
   max-width: 40rem;
   margin: 0 0 24px;
   color: var(--muted);
+}
+
+.repo {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.repo a {
+  color: #215f9a;
 }
 
 .controls {
@@ -83,6 +93,16 @@ button {
 
 button:hover {
   border-color: #8b97a8;
+}
+
+button:disabled {
+  color: #8b97a8;
+  background: #f3f5f7;
+  cursor: not-allowed;
+}
+
+button:disabled:hover {
+  border-color: var(--line);
 }
 
 button:focus-visible,
